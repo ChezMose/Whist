@@ -61,25 +61,25 @@ When the user taps a seat, they are navigated to the **Player Selection** page, 
 - Each round starts with a **Contracts** phase.
 - Tapping **Contracts** starts the contract entry flow for the current round.
 - **Before player contracts are entered**, the Contracts screen first asks how many tricks are in this round.
-- The user enters the trick count using an up/down stepper.
-- The maximum trick count is 52 divided by the number of players, rounded down (e.g. 17 with 3 players, 6 with 8 players). The up button is disabled at that maximum.
-- A **Next** button confirms the trick count and advances to player contract entry.
+- The user enters the trick count by tapping it on the [count selector](components/count-selector.md). The tap confirms the trick count and advances to player contract entry.
+- The maximum trick count is 52 divided by the number of players, rounded down (e.g. 17 with 3 players, 6 with 8 players). The selector shows no value above it, and 0 is greyed.
 
 ### US-5.2 — Player contracts
 
 - Each player, in **round order**, declares how many tricks they think they will win.
-- The input uses an **up/down stepper** (increment/decrement).
-- A **Next** button advances to the next player; the last player's **Next** confirms all contracts.
+- The input uses the [count selector](components/count-selector.md), showing values up to the round's trick count. Tapping a value enters it and advances to the next player; for the last player, it confirms all contracts.
+- A **Next** button is shown only when the player already has a contract (after going back); it keeps that contract and advances. That contract is highlighted in the accent color on the selector.
 - A **Previous** button moves back to the previous player. For the first player, that button will cancel the contract phase and go back to the game screen, as if the round did not start (it cancels launching the round).
-- **Contracts constraint — last player:** When the last player's contract count is being entered, the app computes the sum of all previously entered contracts plus the last player's current value. If that sum equals the total number of tricks in the round, the **Next** button is disabled — the user cannot confirm contracts until they adjust the last player's value so the total differs from the round's trick count.
+- **Contracts constraint — last player:** The value that would make the sum of all contracts equal the total number of tricks in the round is greyed on the selector and cannot be tapped. No message is shown. If the last player's existing contract is that value, **Next** is disabled.
 - Once all contracts are entered, the user is returned to the game screen.
 
 ## US-6 — Result phase
 
 - Tapping **Result** starts the result entry flow for the current round.
-- The screen is similar to the Contracts screen: each player in **round order** fills in the number of tricks they actually won, using an up/down stepper. Their contract is shown as a reminder.
-- A **Next** button advances to the next player; the last player's **Next** confirms all results.
-- **Results constraint — last player:** The last player's **Next** button is disabled if the total of all entered results (including the last player's current value) differs from the round's trick count — every trick must be accounted for.
+- The screen is similar to the Contracts screen: each player in **round order** fills in the number of tricks they actually won, using the [count selector](components/count-selector.md). Their contract is shown as a reminder.
+- Tapping a value enters it and advances to the next player; for the last player, it confirms all results.
+- A **Next** button is shown only when the player already has a result (after going back); it keeps that result and advances. That result is highlighted in the accent color on the selector.
+- **Results constraint:** every trick is won by exactly one player. Values above the number of tricks remaining are greyed. For the last player, every value except the number of tricks remaining is greyed; it is not pre-selected. If a player's existing result is greyed, **Next** is disabled.
 - A **Previous** button moves back to the previous player. For the first player, that button cancels the result phase and returns to the game screen, as if the Result button was never tapped (contracts are preserved).
 - Score calculation per player for the round:
   - **Contract met:** `score = 1 + tricks won`

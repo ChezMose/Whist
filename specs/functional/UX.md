@@ -54,10 +54,9 @@ This is the most-used screen; it deserves the most attention.
 
 ### Round entry (Contracts and Outcome phases)
 - Each phase presents one player at a time, in order.
-- A stepper (+/−) is used for input — no free keyboard entry.
-- A **Next** button advances to the next player; the last player's **Next** confirms the phase.
-- During the Contracts phase, the stepper is unconstrained.
-- During the Outcome phase, the stepper is unconstrained.
+- A [count selector](components/count-selector.md) is used for input — no free keyboard entry. Tapping a value enters it and advances to the next player; the last player's tap confirms the phase.
+- A **Next** button is shown only when the player already has a value, to keep it.
+- Values that are not allowed are greyed on the selector rather than explained by a message.
 - The score list gains a new column after each completed round.
 
 ---

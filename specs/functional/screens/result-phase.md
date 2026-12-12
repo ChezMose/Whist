@@ -12,5 +12,7 @@ The phase has one step per player.
 - **Heading:** the name of the player whose turn it is.
 - **Details:** the player's contract for this round, e.g. "Contract: 3", so the result can be entered against it.
 - **Prompt:** how many tricks the player actually won.
-- **Stepper range:** from 0 to the round's trick count.
-- **Constraint:** on the last player's step, the value is not allowed when the total of all results differs from the round's trick count, since every trick is won by exactly one player. The warning gives the expected total.
+- **Selector range:** up to the round's trick count.
+- **Rejected values:** every trick is won by exactly one player, so:
+  - on the steps before the last, every value above the number of tricks remaining;
+  - on the last player's step, every value except the number of tricks remaining. That value is not pre-selected.

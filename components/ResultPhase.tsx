@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../store/gameStore';
@@ -10,16 +9,6 @@ import GameTopBar from './GameTopBar';
 export default function ResultPhase() {
   const { t } = useTranslation();
   const { game, activeRound, setResult, confirmResult, previousResult, cancelResult } = useGameStore();
-  const [value, setValue] = useState(0);
-
-  const currentPlayerIndex = activeRound?.currentPlayerIndex ?? 0;
-
-  useEffect(() => {
-    if (!game || !activeRound) return;
-    const firstIdx = game.rounds.length % game.players.length;
-    const p = game.players[(firstIdx + activeRound.currentPlayerIndex) % game.players.length];
-    setValue(activeRound.results[p.id] ?? 0);
-  }, [currentPlayerIndex]);
 
   if (!game || !activeRound) return null;
 
@@ -29,6 +18,7 @@ export default function ResultPhase() {
   const isFirst = activeRound.currentPlayerIndex === 0;
   const isLast = activeRound.currentPlayerIndex === game.players.length - 1;
   const progress = `${activeRound.currentPlayerIndex + 1} / ${game.players.length}`;
+  const maxTrickCount = Math.floor(52 / game.players.length);
 
   // Results of the players before the current one in round order. Later
   // players' values may still be stored (going back, editing the previous
@@ -39,11 +29,16 @@ export default function ResultPhase() {
     previousResultsSum += activeRound.results[p.id] ?? 0;
   }
   const remaining = activeRound.trickCount - previousResultsSum;
-  const blocked = isLast && previousResultsSum + value !== activeRound.trickCount;
 
-  const handleNext = async () => {
-    if (blocked) return;
-    setResult(player.id, value);
+  // A player cannot win more tricks than remain, and the last player wins
+  // exactly the tricks that remain.
+  const isRejected = (v: number) => (isLast ? v !== remaining : v > remaining);
+
+  const known = activeRound.results[player.id] ?? null;
+  const knownAllowed = known !== null && !isRejected(known);
+
+  const handleSelect = async (v: number) => {
+    setResult(player.id, v);
     confirmResult();
     if (isLast) {
       const updatedGame = useGameStore.getState().game;
@@ -72,11 +67,12 @@ export default function ResultPhase() {
           heading={player.name}
           details={t('result.contract', { n: contract })}
           prompt={t('result.wonPrompt')}
-          value={value}
-          onChange={setValue}
+          value={known}
+          onSelect={handleSelect}
           max={activeRound.trickCount}
-          stepperLabel={`${player.name} result`}
-          warning={blocked ? t('result.blocked', { count: activeRound.trickCount }) : undefined}
+          limit={maxTrickCount}
+          isRejected={isRejected}
+          padLabel={`${player.name} result`}
         />
 
         <View style={styles.btnRow}>
@@ -88,16 +84,20 @@ export default function ResultPhase() {
             <Text style={styles.prevTxt}>{t('result.previous')}</Text>
           </Pressable>
 
-          <Pressable
-            style={[styles.nextBtn, blocked && styles.nextBtnDisabled]}
-            onPress={handleNext}
-            disabled={blocked}
-            accessibilityLabel={isLast ? t('result.confirmRound') : t('result.next')}
-          >
-            <Text style={[styles.nextTxt, blocked && styles.nextTxtDisabled]}>
-              {isLast ? t('result.confirmRound') : t('result.next')}
-            </Text>
-          </Pressable>
+          {known !== null ? (
+            <Pressable
+              style={[styles.nextBtn, !knownAllowed && styles.nextBtnDisabled]}
+              onPress={() => knownAllowed && handleSelect(known)}
+              disabled={!knownAllowed}
+              accessibilityLabel={isLast ? t('result.confirmRound') : t('result.next')}
+            >
+              <Text style={[styles.nextTxt, !knownAllowed && styles.nextTxtDisabled]}>
+                {isLast ? t('result.confirmRound') : t('result.next')}
+              </Text>
+            </Pressable>
+          ) : (
+            <View style={styles.btnSlot} />
+          )}
         </View>
       </View>
     </View>
@@ -110,14 +110,15 @@ const styles = StyleSheet.create({
   btnRow: {
     flexDirection: 'row', gap: 12, marginTop: 16,
   },
+  btnSlot: { flex: 1 },
   prevBtn: {
-    flex: 1, borderRadius: 12, paddingVertical: 16, alignItems: 'center',
+    flex: 1, borderRadius: 12, height: 56, alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: Colors.border,
   },
   prevTxt: { color: Colors.textSecondary, fontSize: 16, fontWeight: '600' },
   nextBtn: {
     flex: 1, backgroundColor: Colors.accent, borderRadius: 12,
-    paddingVertical: 16, alignItems: 'center',
+    height: 56, alignItems: 'center', justifyContent: 'center',
   },
   nextBtnDisabled: { backgroundColor: Colors.surfaceHigh, opacity: 0.5 },
   nextTxt: { color: '#000', fontSize: 18, fontWeight: 'bold' },

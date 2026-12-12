@@ -117,7 +117,6 @@
     "done": "Fertig →",
     "phase": "Ansagen — {{progress}}",
     "winPrompt": "Wie viele Stiche wirst du gewinnen?",
-    "blocked": "Die Gesamtansagen können nicht {{count}} betragen — passe deine Ansage an.",
     "remaining": "Verbleibende Stiche"
   },
   "newGame": {
@@ -134,7 +133,6 @@
     "confirmRound": "Runde bestätigen ✓",
     "next": "Weiter →",
     "previous": "← Zurück",
-    "blocked": "Die Gesamtstiche müssen {{count}} betragen — passe dein Ergebnis an.",
     "remaining": "Verbleibende Stiche"
   },
   "players": {

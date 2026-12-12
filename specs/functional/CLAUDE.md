@@ -41,6 +41,8 @@ User stories are in [specs/functional/user-stories.md](user-stories.md).
 
 Screen descriptions and page templates are in [specs/functional/screens/](screens/).
 
+Components that need a description of their own are in [specs/functional/components/](components/).
+
 ---
 
 ## Data model

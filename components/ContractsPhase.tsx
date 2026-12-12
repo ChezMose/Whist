@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../store/gameStore';
@@ -17,19 +17,6 @@ export default function ContractsPhase() {
   const [trickCountConfirmed, setTrickCountConfirmed] = useState(
     () => (activeRound?.trickCount ?? 0) > 0,
   );
-  const [trickCountValue, setTrickCountValue] = useState(
-    () => activeRound?.trickCount || 1,
-  );
-  const [value, setValue] = useState(0);
-
-  const currentPlayerIndex = activeRound?.currentPlayerIndex ?? 0;
-
-  useEffect(() => {
-    if (!game || !activeRound || !trickCountConfirmed) return;
-    const firstIdx = game.rounds.length % game.players.length;
-    const p = game.players[(firstIdx + activeRound.currentPlayerIndex) % game.players.length];
-    setValue(activeRound.contracts[p.id] ?? 0);
-  }, [currentPlayerIndex, trickCountConfirmed]);
 
   if (!game || !activeRound) return null;
 
@@ -38,8 +25,10 @@ export default function ContractsPhase() {
 
   // ── Step 0: ask how many tricks are in this round ──────────────────────────
   if (!trickCountConfirmed) {
-    const handleConfirmTrickCount = () => {
-      setTrickCount(trickCountValue);
+    const known = activeRound.trickCount > 0 ? activeRound.trickCount : null;
+
+    const handleSelect = (v: number) => {
+      setTrickCount(v);
       setTrickCountConfirmed(true);
     };
 
@@ -51,11 +40,12 @@ export default function ContractsPhase() {
           <StepCard
             heading={t('contracts.tricksLabel')}
             prompt={t('contracts.tricksPrompt')}
-            value={trickCountValue}
-            onChange={setTrickCountValue}
-            min={1}
+            value={known}
+            onSelect={handleSelect}
             max={maxTrickCount}
-            stepperLabel={t('contracts.tricksInRound')}
+            limit={maxTrickCount}
+            isRejected={(v) => v === 0}
+            padLabel={t('contracts.tricksInRound')}
           />
 
           <View style={styles.btnRow}>
@@ -67,9 +57,17 @@ export default function ContractsPhase() {
               <Text style={styles.prevTxt}>{t('contracts.previous')}</Text>
             </Pressable>
 
-            <Pressable style={styles.nextBtn} onPress={handleConfirmTrickCount} accessibilityLabel={t('contracts.next')}>
-              <Text style={styles.nextTxt}>{t('contracts.next')}</Text>
-            </Pressable>
+            {known !== null ? (
+              <Pressable
+                style={styles.nextBtn}
+                onPress={() => handleSelect(known)}
+                accessibilityLabel={t('contracts.next')}
+              >
+                <Text style={styles.nextTxt}>{t('contracts.next')}</Text>
+              </Pressable>
+            ) : (
+              <View style={styles.btnSlot} />
+            )}
           </View>
         </View>
       </View>
@@ -91,11 +89,16 @@ export default function ContractsPhase() {
     previousContractsSum += activeRound.contracts[p.id] ?? 0;
   }
   const remaining = activeRound.trickCount - previousContractsSum;
-  const blocked = isLast && previousContractsSum + value === activeRound.trickCount;
 
-  const handleNext = () => {
-    if (blocked) return;
-    setContract(player.id, value);
+  // The last player may not bring the total of contracts to the trick count.
+  const isRejected = (v: number) =>
+    isLast && previousContractsSum + v === activeRound.trickCount;
+
+  const known = activeRound.contracts[player.id] ?? null;
+  const knownAllowed = known !== null && !isRejected(known);
+
+  const handleSelect = (v: number) => {
+    setContract(player.id, v);
     confirmContract();
   };
 
@@ -117,11 +120,12 @@ export default function ContractsPhase() {
           state={{ label: t('contracts.remaining'), value: remaining }}
           heading={player.name}
           prompt={t('contracts.winPrompt')}
-          value={value}
-          onChange={setValue}
+          value={known}
+          onSelect={handleSelect}
           max={activeRound.trickCount}
-          stepperLabel={`${player.name} contract`}
-          warning={blocked ? t('contracts.blocked', { count: activeRound.trickCount }) : undefined}
+          limit={maxTrickCount}
+          isRejected={isRejected}
+          padLabel={`${player.name} contract`}
         />
 
         <View style={styles.btnRow}>
@@ -133,16 +137,20 @@ export default function ContractsPhase() {
             <Text style={styles.prevTxt}>{t('contracts.previous')}</Text>
           </Pressable>
 
-          <Pressable
-            style={[styles.nextBtn, blocked && styles.nextBtnDisabled]}
-            onPress={handleNext}
-            disabled={blocked}
-            accessibilityLabel={isLast ? t('contracts.done') : t('contracts.next')}
-          >
-            <Text style={[styles.nextTxt, blocked && styles.nextTxtDisabled]}>
-              {isLast ? t('contracts.done') : t('contracts.next')}
-            </Text>
-          </Pressable>
+          {known !== null ? (
+            <Pressable
+              style={[styles.nextBtn, !knownAllowed && styles.nextBtnDisabled]}
+              onPress={() => knownAllowed && handleSelect(known)}
+              disabled={!knownAllowed}
+              accessibilityLabel={isLast ? t('contracts.done') : t('contracts.next')}
+            >
+              <Text style={[styles.nextTxt, !knownAllowed && styles.nextTxtDisabled]}>
+                {isLast ? t('contracts.done') : t('contracts.next')}
+              </Text>
+            </Pressable>
+          ) : (
+            <View style={styles.btnSlot} />
+          )}
         </View>
       </View>
     </View>
@@ -155,6 +163,7 @@ const styles = StyleSheet.create({
   btnRow: {
     flexDirection: 'row', gap: 12, marginTop: 16,
   },
+  btnSlot: { flex: 1 },
   prevBtn: {
     flex: 1, borderRadius: 12, height: 56, alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: Colors.border,

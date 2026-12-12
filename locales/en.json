@@ -117,7 +117,6 @@
     "done": "Done →",
     "phase": "Contracts — {{progress}}",
     "winPrompt": "How many tricks will you win?",
-    "blocked": "Total contracts can't equal {{count}} — adjust your bid.",
     "remaining": "Tricks remaining"
   },
   "newGame": {
@@ -134,7 +133,6 @@
     "confirmRound": "Confirm round ✓",
     "next": "Next →",
     "previous": "← Previous",
-    "blocked": "Total tricks must equal {{count}} — adjust your result.",
     "remaining": "Tricks remaining"
   },
   "players": {

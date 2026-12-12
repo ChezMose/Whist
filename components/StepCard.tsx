@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { Colors } from '../constants/theme';
-import Stepper from './Stepper';
+import TrickPad from './TrickPad';
 
 interface Props {
   /** Player color for the card border and the heading. */
@@ -10,23 +10,26 @@ interface Props {
   heading: string;
   details?: string;
   prompt: string;
-  value: number;
-  onChange: (v: number) => void;
-  min?: number;
+  /** The value entered earlier, highlighted on the pad. Null when none is known. */
+  value: number | null;
+  onSelect: (v: number) => void;
+  /** Highest value shown on the pad. */
   max: number;
-  stepperLabel: string;
-  /** Shown under the stepper when the value is not allowed. */
-  warning?: string;
+  /** Highest value the pad may show during the game; it sets the pad's size. */
+  limit: number;
+  /** Values shown greyed, which cannot be chosen. */
+  isRejected?: (v: number) => boolean;
+  padLabel: string;
 }
 
 /**
  * The Content of the step page template: one card split into three areas of
- * fixed height (state 20%, instruction 30%, entry the rest), so the stepper
- * keeps the same place from one step to the next.
+ * fixed height (state 20%, instruction 30%, entry the rest), so the count
+ * selector keeps the same place and size from one step to the next.
  */
 export default function StepCard({
   color, state, heading, details, prompt,
-  value, onChange, min, max, stepperLabel, warning,
+  value, onSelect, max, limit, isRejected, padLabel,
 }: Props) {
   return (
     <View style={[styles.card, color ? { borderColor: color } : null]}>
@@ -48,14 +51,14 @@ export default function StepCard({
       </View>
 
       <View style={styles.entryArea}>
-        <Stepper
+        <TrickPad
           value={value}
-          onChange={onChange}
-          min={min}
+          onSelect={onSelect}
           max={max}
-          accessibilityLabel={stepperLabel}
+          limit={limit}
+          isRejected={isRejected}
+          accessibilityLabel={padLabel}
         />
-        {warning ? <Text style={styles.warning}>{warning}</Text> : null}
       </View>
     </View>
   );
@@ -64,7 +67,7 @@ export default function StepCard({
 const styles = StyleSheet.create({
   card: {
     flex: 1, backgroundColor: Colors.surface, borderRadius: 16,
-    borderLeftWidth: 6, borderColor: Colors.border, paddingHorizontal: 24, paddingVertical: 16,
+    borderLeftWidth: 6, borderColor: Colors.border, paddingHorizontal: 16, paddingVertical: 16,
   },
   stateArea: { height: '20%', alignItems: 'center', justifyContent: 'center', gap: 2 },
   stateLabel: { fontSize: 14, color: Colors.textSecondary, textAlign: 'center' },
@@ -73,6 +76,5 @@ const styles = StyleSheet.create({
   heading: { fontSize: 28, fontWeight: 'bold', textAlign: 'center', color: Colors.textPrimary },
   details: { fontSize: 18, color: Colors.textSecondary, textAlign: 'center' },
   prompt: { fontSize: 16, color: Colors.textSecondary, textAlign: 'center' },
-  entryArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  warning: { fontSize: 14, color: Colors.danger, textAlign: 'center' },
+  entryArea: { flex: 1 },
 });
