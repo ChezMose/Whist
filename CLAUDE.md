@@ -16,7 +16,7 @@ Core features:
 - **Expo** managed workflow, SDK 54 (Expo CLI 54.0.25)
 - **Node** 24.x
 - **AsyncStorage** or **expo-sqlite** for local data persistence
-- **EAS Build** to produce the APK
+- **GitHub Actions** to build and publish the APK (`.github/workflows/release.yml`, on `v*` tags)
 - **@expo/ngrok** 4.1.3, required by `npx expo start --tunnel`
 
 The app runs on a physical Android device through Expo Go (not an emulator), so Expo Go must be SDK 54 compatible.
@@ -38,15 +38,9 @@ npx tsc --noEmit
 
 # Lint
 npx eslint . --ext .ts,.tsx
-
-# Build a debug APK via EAS
-eas build --platform android --profile preview
-
-# Build a release APK via EAS
-eas build --platform android --profile production
 ```
 
-EAS requires an Expo account (`npx expo login`) and a configured `eas.json`. The `preview` profile produces an APK (`.apk`), while `production` produces an AAB by default — set `buildType: "apk"` in `eas.json` if a plain APK is needed for sideloading.
+Release APKs are built by GitHub Actions when a `vX.Y.Z` tag is pushed; the `/release` command does that. See [specs/technical/command-lines.md](specs/technical/command-lines.md).
 
 ## Architecture
 
@@ -81,12 +75,8 @@ Use **expo-sqlite** (via `expo-sqlite/next` for the new async API) for structure
 
 ## Specifications
 
-Full product specs (game rules, screens, data model, scoring logic, UX constraints) are in [specs/index.md](specs/index.md). Read this file before implementing any feature.
+Specs are in the [specs/](specs/) folder. Read them before implementing any feature.
 
 ## User interaction triggers
 
-- When the user says anything matching "I built a new version" (or close variants like "new build", "new APK", "I have a new version"), immediately invoke the `/release` skill without waiting for further instruction.
-
-## French documentation (read-only)
-
-The `specs-fr/` folder is a French translation of `specs/` for human reading only. **Do not use it as a reference when implementing features** — always rely on `specs/` as the authoritative source. Never modify files in `specs-fr/`.
+- When the user says anything matching "release a new version" (or close variants like "new build", "new APK", "publish a new version", "I built a new version"), immediately invoke the `/release` skill without waiting for further instruction.

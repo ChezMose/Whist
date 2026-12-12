@@ -56,9 +56,17 @@ When the user taps a seat, they are navigated to the **Player Selection** page, 
 
 ## US-5 — Contracts phase
 
+### US-5.1 — Trick count
+
 - Each round starts with a **Contracts** phase.
 - Tapping **Contracts** starts the contract entry flow for the current round.
-- **Before player contracts are entered**, the Contracts screen first asks how many tricks are in this round. The user enters the trick count using an up/down stepper. A **Next** button confirms the trick count and advances to player contract entry.
+- **Before player contracts are entered**, the Contracts screen first asks how many tricks are in this round.
+- The user enters the trick count using an up/down stepper.
+- The maximum trick count is 52 divided by the number of players, rounded down (e.g. 17 with 3 players, 6 with 8 players). The up button is disabled at that maximum.
+- A **Next** button confirms the trick count and advances to player contract entry.
+
+### US-5.2 — Player contracts
+
 - Each player, in **round order**, declares how many tricks they think they will win.
 - The input uses an **up/down stepper** (increment/decrement).
 - A **Next** button advances to the next player; the last player's **Next** confirms all contracts.
@@ -129,4 +137,4 @@ When the user taps a seat, they are navigated to the **Player Selection** page, 
 
 - Tapping the **Share** tab opens the share screen.
 - The screen lets users share the app with friends by pointing them to the GitHub repository via a QR code and a tappable link.
-- The exact layout and URL are defined in [specs/share.md](share.md).
+- The exact layout and URL are defined in [specs/functional/share.md](share.md).

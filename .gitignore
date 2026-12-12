@@ -27,3 +27,8 @@ Thumbs.db
 
 # release APKs (distributed via GitHub Releases)
 release/
+
+# signing keys (stored as GitHub secrets, never committed)
+*.jks
+*.keystore
+credentials.json

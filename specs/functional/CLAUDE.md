@@ -27,34 +27,25 @@ Whist is a trick-taking card game. The app is concerned only with score counting
 
 ## Game rules (player-facing)
 
-The rules as displayed to the user in the app are in [specs/game-rules.md](game-rules.md).
+The rules as displayed to the user in the app are in [specs/functional/game-rules.md](game-rules.md).
 
 ---
 
 ## User stories
 
-User stories are in [specs/screens.md](screens.md).
+User stories are in [specs/functional/user-stories.md](user-stories.md).
 
 ---
 
 ## App screens
 
-Screen descriptions and user stories are in [specs/screens.md](screens.md).
+Screen descriptions and page templates are in [specs/functional/screens/](screens/).
 
 ---
 
 ## Data model
 
-The data model is in [specs/data-model.md](data-model.md).
-
----
-
-
-## Persistence
-
-- All completed games are stored locally via **expo-sqlite**.
-- In-progress game state is held in the Zustand store (`store/gameStore.ts`); it should survive app restarts (persist to AsyncStorage or SQLite).
-- No remote sync — fully offline.
+The data model is in [specs/functional/data-model.md](data-model.md).
 
 ---
 
@@ -71,14 +62,14 @@ The app is localized in three languages: **English** (`en`), **French** (`fr`), 
 The device language is detected automatically at startup; English is the fallback.
 All user-visible strings must have a translation in all three locale files (`locales/en.json`, `locales/fr.json`, `locales/de.json`).
 
-Full UX guidelines (layout, typography, color, interaction patterns, accessibility) are in [specs/UX.md](UX.md).
+Full UX guidelines (layout, typography, color, interaction patterns, accessibility) are in [specs/functional/UX.md](UX.md).
 
 ## Share screen
 
-What the Share screen displays and which URL it points to is in [specs/share.md](share.md).
+What the Share screen displays and which URL it points to is in [specs/functional/share.md](share.md).
 
 ---
 
 ## For later versions
 
-Features intentionally deferred are tracked in [specs/later.md](later.md).
+Features intentionally deferred are tracked in [specs/functional/later.md](later.md).

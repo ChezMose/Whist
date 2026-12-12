@@ -1,16 +1,16 @@
-import { View, Text, StyleSheet, ScrollView, Pressable, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useTranslation } from 'react-i18next';
 import { useGameStore, selectTotals } from '../store/gameStore';
-import { saveGame } from '../storage/games';
 import { Colors } from '../constants/theme';
 import ContractsPhase from './ContractsPhase';
 import ResultPhase from './ResultPhase';
+import GameTopBar from './GameTopBar';
 
 export default function ActiveGameScreen() {
   useKeepAwake();
   const { t } = useTranslation();
-  const { game, phase, activeRound, beginContracts, beginResult, exitGame, previousRound, goBackToContracts } = useGameStore();
+  const { game, phase, activeRound, beginContracts, beginResult, previousRound, goBackToContracts } = useGameStore();
 
   if (!game) return null;
 
@@ -23,34 +23,9 @@ export default function ActiveGameScreen() {
   const firstPlayerIndex = game.rounds.length % game.players.length;
   const firstPlayerId = game.players[firstPlayerIndex].id;
 
-  const handleExit = () => {
-    Alert.alert(
-      t('activeGame.endGameTitle'),
-      t('activeGame.endGameBody'),
-      [
-        { text: t('activeGame.cancel'), style: 'cancel' },
-        {
-          text: t('activeGame.endGame'),
-          style: 'destructive',
-          onPress: async () => {
-            if (game.rounds.length > 0) {
-              await saveGame({ ...game, endedAt: new Date().toISOString() });
-            }
-            exitGame();
-          },
-        },
-      ]
-    );
-  };
-
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.roundLabel}>{t('activeGame.round', { n: currentRound })}</Text>
-        <Pressable onPress={handleExit} style={styles.exitBtn} accessibilityLabel={t('activeGame.exit')}>
-          <Text style={styles.exitTxt}>{t('activeGame.exit')}</Text>
-        </Pressable>
-      </View>
+      <GameTopBar title={t('activeGame.round', { n: currentRound })} />
 
       {contractsEntered && (
         <Text style={styles.contractsHeader}>
@@ -143,13 +118,6 @@ export default function ActiveGameScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8,
-  },
-  roundLabel: { fontSize: 20, fontWeight: '600', color: Colors.textSecondary },
-  exitBtn: { paddingHorizontal: 12, paddingVertical: 8 },
-  exitTxt: { color: Colors.danger, fontSize: 16 },
   contractsHeader: {
     fontSize: 13, color: Colors.textSecondary, fontWeight: '600',
     paddingHorizontal: 16, paddingBottom: 4,

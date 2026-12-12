@@ -3,7 +3,8 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../store/gameStore';
 import { Colors } from '../constants/theme';
-import Stepper from './Stepper';
+import StepCard from './StepCard';
+import GameTopBar from './GameTopBar';
 
 export default function ContractsPhase() {
   const { t } = useTranslation();
@@ -32,6 +33,9 @@ export default function ContractsPhase() {
 
   if (!game || !activeRound) return null;
 
+  // A 52-card deck dealt evenly between the players.
+  const maxTrickCount = Math.floor(52 / game.players.length);
+
   // ── Step 0: ask how many tricks are in this round ──────────────────────────
   if (!trickCountConfirmed) {
     const handleConfirmTrickCount = () => {
@@ -40,33 +44,33 @@ export default function ContractsPhase() {
     };
 
     return (
-      <View style={styles.container}>
-        <Text style={styles.phase}>{t('contracts.roundSetup')}</Text>
+      <View style={styles.screen}>
+        <GameTopBar title={t('contracts.roundSetup')} />
 
-        <View style={styles.card}>
-          <Text style={styles.playerName}>{t('contracts.tricksLabel')}</Text>
-          <Text style={styles.prompt}>{t('contracts.tricksPrompt')}</Text>
-          <Stepper
+        <View style={styles.container}>
+          <StepCard
+            heading={t('contracts.tricksLabel')}
+            prompt={t('contracts.tricksPrompt')}
             value={trickCountValue}
             onChange={setTrickCountValue}
             min={1}
-            max={13}
-            accessibilityLabel={t('contracts.tricksInRound')}
+            max={maxTrickCount}
+            stepperLabel={t('contracts.tricksInRound')}
           />
-        </View>
 
-        <View style={styles.btnRow}>
-          <Pressable
-            style={styles.prevBtn}
-            onPress={cancelContracts}
-            accessibilityLabel={t('contracts.previous')}
-          >
-            <Text style={styles.prevTxt}>{t('contracts.previous')}</Text>
-          </Pressable>
+          <View style={styles.btnRow}>
+            <Pressable
+              style={styles.prevBtn}
+              onPress={cancelContracts}
+              accessibilityLabel={t('contracts.previous')}
+            >
+              <Text style={styles.prevTxt}>{t('contracts.previous')}</Text>
+            </Pressable>
 
-          <Pressable style={styles.nextBtn} onPress={handleConfirmTrickCount} accessibilityLabel={t('contracts.next')}>
-            <Text style={styles.nextTxt}>{t('contracts.next')}</Text>
-          </Pressable>
+            <Pressable style={styles.nextBtn} onPress={handleConfirmTrickCount} accessibilityLabel={t('contracts.next')}>
+              <Text style={styles.nextTxt}>{t('contracts.next')}</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     );
@@ -79,8 +83,15 @@ export default function ContractsPhase() {
   const isLast = activeRound.currentPlayerIndex === game.players.length - 1;
   const progress = `${activeRound.currentPlayerIndex + 1} / ${game.players.length}`;
 
-  const confirmedContractsSum = Object.values(activeRound.contracts).reduce((sum, v) => sum + v, 0);
-  const blocked = isLast && confirmedContractsSum + value === activeRound.trickCount;
+  // Contracts of the players before the current one in round order. Later
+  // players' values may still be stored after going back, so they are ignored.
+  let previousContractsSum = 0;
+  for (let i = 0; i < activeRound.currentPlayerIndex; i++) {
+    const p = game.players[(firstPlayerIndex + i) % game.players.length];
+    previousContractsSum += activeRound.contracts[p.id] ?? 0;
+  }
+  const remaining = activeRound.trickCount - previousContractsSum;
+  const blocked = isLast && previousContractsSum + value === activeRound.trickCount;
 
   const handleNext = () => {
     if (blocked) return;
@@ -97,61 +108,50 @@ export default function ContractsPhase() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.phase}>{t('contracts.phase', { progress })}</Text>
+    <View style={styles.screen}>
+      <GameTopBar title={t('contracts.phase', { progress })} />
 
-      <View style={[styles.card, { borderColor: player.color }]}>
-        <Text style={[styles.playerName, { color: player.color }]} numberOfLines={1}>
-          {player.name}
-        </Text>
-        <Text style={styles.prompt}>{t('contracts.winPrompt')}</Text>
-        <Stepper
+      <View style={styles.container}>
+        <StepCard
+          color={player.color}
+          state={{ label: t('contracts.remaining'), value: remaining }}
+          heading={player.name}
+          prompt={t('contracts.winPrompt')}
           value={value}
           onChange={setValue}
-          accessibilityLabel={`${player.name} contract`}
+          max={activeRound.trickCount}
+          stepperLabel={`${player.name} contract`}
+          warning={blocked ? t('contracts.blocked', { count: activeRound.trickCount }) : undefined}
         />
-        {blocked && (
-          <Text style={styles.warning}>
-            {t('contracts.blocked', { count: activeRound.trickCount })}
-          </Text>
-        )}
-      </View>
 
-      <View style={styles.btnRow}>
-        <Pressable
-          style={styles.prevBtn}
-          onPress={handlePrevious}
-          accessibilityLabel={t('contracts.previous')}
-        >
-          <Text style={styles.prevTxt}>{t('contracts.previous')}</Text>
-        </Pressable>
+        <View style={styles.btnRow}>
+          <Pressable
+            style={styles.prevBtn}
+            onPress={handlePrevious}
+            accessibilityLabel={t('contracts.previous')}
+          >
+            <Text style={styles.prevTxt}>{t('contracts.previous')}</Text>
+          </Pressable>
 
-        <Pressable
-          style={[styles.nextBtn, blocked && styles.nextBtnDisabled]}
-          onPress={handleNext}
-          disabled={blocked}
-          accessibilityLabel={isLast ? t('contracts.done') : t('contracts.next')}
-        >
-          <Text style={[styles.nextTxt, blocked && styles.nextTxtDisabled]}>
-            {isLast ? t('contracts.done') : t('contracts.next')}
-          </Text>
-        </Pressable>
+          <Pressable
+            style={[styles.nextBtn, blocked && styles.nextBtnDisabled]}
+            onPress={handleNext}
+            disabled={blocked}
+            accessibilityLabel={isLast ? t('contracts.done') : t('contracts.next')}
+          >
+            <Text style={[styles.nextTxt, blocked && styles.nextTxtDisabled]}>
+              {isLast ? t('contracts.done') : t('contracts.next')}
+            </Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background, padding: 16 },
-  phase: { fontSize: 16, color: Colors.textSecondary, marginBottom: 32 },
-  card: {
-    flex: 1, backgroundColor: Colors.surface, borderRadius: 16,
-    borderLeftWidth: 6, padding: 24,
-    alignItems: 'center', justifyContent: 'center', gap: 24,
-  },
-  playerName: { fontSize: 28, fontWeight: 'bold', textAlign: 'center', color: Colors.textPrimary },
-  prompt: { fontSize: 16, color: Colors.textSecondary, textAlign: 'center' },
-  warning: { fontSize: 14, color: Colors.danger, textAlign: 'center' },
+  screen: { flex: 1, backgroundColor: Colors.background },
+  container: { flex: 1, padding: 16 },
   btnRow: {
     flexDirection: 'row', gap: 12, marginTop: 16,
   },

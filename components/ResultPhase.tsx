@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../store/gameStore';
 import { saveGame } from '../storage/games';
 import { Colors } from '../constants/theme';
-import Stepper from './Stepper';
+import StepCard from './StepCard';
+import GameTopBar from './GameTopBar';
 
 export default function ResultPhase() {
   const { t } = useTranslation();
@@ -29,8 +30,16 @@ export default function ResultPhase() {
   const isLast = activeRound.currentPlayerIndex === game.players.length - 1;
   const progress = `${activeRound.currentPlayerIndex + 1} / ${game.players.length}`;
 
-  const confirmedResultsSum = Object.values(activeRound.results).reduce((sum, v) => sum + v, 0);
-  const blocked = isLast && confirmedResultsSum + value !== activeRound.trickCount;
+  // Results of the players before the current one in round order. Later
+  // players' values may still be stored (going back, editing the previous
+  // round), so they are ignored.
+  let previousResultsSum = 0;
+  for (let i = 0; i < activeRound.currentPlayerIndex; i++) {
+    const p = game.players[(firstPlayerIndex + i) % game.players.length];
+    previousResultsSum += activeRound.results[p.id] ?? 0;
+  }
+  const remaining = activeRound.trickCount - previousResultsSum;
+  const blocked = isLast && previousResultsSum + value !== activeRound.trickCount;
 
   const handleNext = async () => {
     if (blocked) return;
@@ -53,62 +62,51 @@ export default function ResultPhase() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.phase}>{t('result.phase', { progress })}</Text>
+    <View style={styles.screen}>
+      <GameTopBar title={t('result.phase', { progress })} />
 
-      <View style={[styles.card, { borderColor: player.color }]}>
-        <Text style={[styles.playerName, { color: player.color }]} numberOfLines={1}>
-          {player.name}
-        </Text>
-        <Text style={styles.contractLine}>{t('result.contract', { n: contract })}</Text>
-        <Text style={styles.prompt}>{t('result.wonPrompt')}</Text>
-        <Stepper
+      <View style={styles.container}>
+        <StepCard
+          color={player.color}
+          state={{ label: t('result.remaining'), value: remaining }}
+          heading={player.name}
+          details={t('result.contract', { n: contract })}
+          prompt={t('result.wonPrompt')}
           value={value}
           onChange={setValue}
-          accessibilityLabel={`${player.name} result`}
+          max={activeRound.trickCount}
+          stepperLabel={`${player.name} result`}
+          warning={blocked ? t('result.blocked', { count: activeRound.trickCount }) : undefined}
         />
-        {blocked && (
-          <Text style={styles.warning}>
-            {t('result.blocked', { count: activeRound.trickCount })}
-          </Text>
-        )}
-      </View>
 
-      <View style={styles.btnRow}>
-        <Pressable
-          style={styles.prevBtn}
-          onPress={handlePrevious}
-          accessibilityLabel={t('result.previous')}
-        >
-          <Text style={styles.prevTxt}>{t('result.previous')}</Text>
-        </Pressable>
+        <View style={styles.btnRow}>
+          <Pressable
+            style={styles.prevBtn}
+            onPress={handlePrevious}
+            accessibilityLabel={t('result.previous')}
+          >
+            <Text style={styles.prevTxt}>{t('result.previous')}</Text>
+          </Pressable>
 
-        <Pressable
-          style={[styles.nextBtn, blocked && styles.nextBtnDisabled]}
-          onPress={handleNext}
-          disabled={blocked}
-          accessibilityLabel={isLast ? t('result.confirmRound') : t('result.next')}
-        >
-          <Text style={[styles.nextTxt, blocked && styles.nextTxtDisabled]}>
-            {isLast ? t('result.confirmRound') : t('result.next')}
-          </Text>
-        </Pressable>
+          <Pressable
+            style={[styles.nextBtn, blocked && styles.nextBtnDisabled]}
+            onPress={handleNext}
+            disabled={blocked}
+            accessibilityLabel={isLast ? t('result.confirmRound') : t('result.next')}
+          >
+            <Text style={[styles.nextTxt, blocked && styles.nextTxtDisabled]}>
+              {isLast ? t('result.confirmRound') : t('result.next')}
+            </Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background, padding: 16 },
-  phase: { fontSize: 16, color: Colors.textSecondary, marginBottom: 32 },
-  card: {
-    flex: 1, backgroundColor: Colors.surface, borderRadius: 16,
-    borderLeftWidth: 6, padding: 24,
-    alignItems: 'center', justifyContent: 'center', gap: 20,
-  },
-  playerName: { fontSize: 28, fontWeight: 'bold', textAlign: 'center' },
-  contractLine: { fontSize: 18, color: Colors.textSecondary },
-  prompt: { fontSize: 16, color: Colors.textSecondary, textAlign: 'center' },
+  screen: { flex: 1, backgroundColor: Colors.background },
+  container: { flex: 1, padding: 16 },
   btnRow: {
     flexDirection: 'row', gap: 12, marginTop: 16,
   },
@@ -124,5 +122,4 @@ const styles = StyleSheet.create({
   nextBtnDisabled: { backgroundColor: Colors.surfaceHigh, opacity: 0.5 },
   nextTxt: { color: '#000', fontSize: 18, fontWeight: 'bold' },
   nextTxtDisabled: { color: Colors.textSecondary },
-  warning: { fontSize: 14, color: Colors.danger, textAlign: 'center' },
 });
